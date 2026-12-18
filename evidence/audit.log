@@ -1,0 +1,5 @@
+verified 6075 266 43 240 Counter({'no hit': 8, 'same code': 6, 'faster': 5, 'uncertain': 2, 'slower': 2})
+changed [('tight', True, True), ('shifted-00', True, True), ('shifted-01', True, True), ('mixmul-00', True, True), ('mixmul-01', True, True), ('shifted-05', True, True), ('mixmul-05', True, True), ('shifted-06', True, True), ('mixmul-06', True, True)]
+rewrite median 0.27586571236574153
+sha 944b528d1171445694569f60592d7a6f4b5b777f759e547ff663a6b61bc8f55f
+PASS audit

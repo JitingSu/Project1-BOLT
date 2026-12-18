@@ -1,0 +1,11 @@
+# Editable local report and office locks
+/design.docx
+.~*
+~$*
+# macOS and generated files
+.DS_Store
+._*
+__pycache__/
+*.py[cod]
+/workloads/work/
+/workloads/runs/

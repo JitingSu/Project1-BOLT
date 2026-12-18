@@ -1,0 +1,36 @@
+bolt/include/bolt/Core/BinaryBasicBlock.h:566:  void setAlignmentMaxBytes(uint32_t Value) { AlignmentMaxBytes = Value; }
+bolt/include/bolt/Core/BinaryContext.h:909:  unsigned AlignBlocksMinSize{0};
+bolt/include/bolt/Core/BinaryContext.h:910:  unsigned AlignBlocksThreshold{800};
+bolt/include/bolt/Core/BinaryContext.h:912:  unsigned BlockAlignment{16};
+bolt/include/bolt/Core/BinaryContext.h:913:  bool AlignBlocks{false};
+bolt/include/bolt/Core/BinaryContext.h:919:  bool shouldEmitBlockAlignment(const BinaryBasicBlock &BB) const;
+bolt/include/bolt/Utils/CommandLineOpts.h:82:extern llvm::cl::opt<bool> AlignBlocks;
+bolt/include/bolt/Utils/CommandLineOpts.h:83:extern llvm::cl::opt<unsigned> AlignBlocksMinSize;
+bolt/include/bolt/Utils/CommandLineOpts.h:84:extern llvm::cl::opt<unsigned> AlignBlocksThreshold;
+bolt/include/bolt/Utils/CommandLineOpts.h:86:extern llvm::cl::opt<unsigned> BlockAlignment;
+bolt/lib/Core/BinaryContext.cpp:2347:bool BinaryContext::shouldEmitBlockAlignment(const BinaryBasicBlock &BB) const {
+bolt/lib/Core/BinaryContext.cpp:2348:  return (AlignBlocks || PreserveBlocksAlignment) && BB.getAlignment() > 1;
+bolt/lib/Core/BinaryEmitter.cpp:452:    if (BC.shouldEmitBlockAlignment(*BB))
+bolt/lib/Passes/Aligner.cpp:80:    if (Count <= FuncCount * BC.AlignBlocksThreshold / 100) {
+bolt/lib/Passes/Aligner.cpp:97:        std::min<uint64_t>(BC.BlockAlignment - 1, BlockSize);
+bolt/lib/Passes/Aligner.cpp:99:    if (BC.AlignBlocksMinSize && BlockSize < BC.AlignBlocksMinSize)
+bolt/lib/Passes/Aligner.cpp:102:    BB->setAlignment(BC.BlockAlignment);
+bolt/lib/Passes/Aligner.cpp:103:    BB->setAlignmentMaxBytes(BytesToUse);
+bolt/lib/Passes/Aligner.cpp:118:  AlignHistogram.resize(BC.BlockAlignment);
+bolt/lib/Passes/Aligner.cpp:154:    if (BC.AlignBlocks && !BC.PreserveBlocksAlignment)
+bolt/lib/Passes/LongJmp.cpp:1390:        if (BC.usesBTI() && BB && !BC.shouldEmitBlockAlignment(*BB))
+bolt/lib/Rewrite/MachORewriteInstance.cpp:565:  BC->AlignBlocks = opts::AlignBlocks;
+bolt/lib/Rewrite/MachORewriteInstance.cpp:566:  BC->AlignBlocksMinSize = opts::AlignBlocksMinSize;
+bolt/lib/Rewrite/MachORewriteInstance.cpp:567:  BC->AlignBlocksThreshold = opts::AlignBlocksThreshold;
+bolt/lib/Rewrite/MachORewriteInstance.cpp:569:  BC->BlockAlignment = opts::BlockAlignment;
+bolt/lib/Rewrite/RewriteInstance.cpp:2800:  BC->AlignBlocks = opts::AlignBlocks;
+bolt/lib/Rewrite/RewriteInstance.cpp:2801:  BC->AlignBlocksMinSize = opts::AlignBlocksMinSize;
+bolt/lib/Rewrite/RewriteInstance.cpp:2802:  BC->AlignBlocksThreshold = opts::AlignBlocksThreshold;
+bolt/lib/Rewrite/RewriteInstance.cpp:2804:  BC->BlockAlignment = opts::BlockAlignment;
+bolt/lib/Utils/CommandLineOpts.cpp:54:cl::opt<bool> AlignBlocks("align-blocks", cl::desc("align basic blocks"),
+bolt/lib/Utils/CommandLineOpts.cpp:57:cl::opt<unsigned> AlignBlocksMinSize(
+bolt/lib/Utils/CommandLineOpts.cpp:58:    "align-blocks-min-size",
+bolt/lib/Utils/CommandLineOpts.cpp:62:cl::opt<unsigned> AlignBlocksThreshold(
+bolt/lib/Utils/CommandLineOpts.cpp:63:    "align-blocks-threshold",
+bolt/lib/Utils/CommandLineOpts.cpp:77:    BlockAlignment("block-alignment",
+bolt/lib/Utils/CommandLineOpts.cpp:92:    "x86-align-branch-boundary-hot-only",

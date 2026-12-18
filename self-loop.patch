@@ -1,0 +1,133 @@
+diff --git a/bolt/include/bolt/Passes/Aligner.h b/bolt/include/bolt/Passes/Aligner.h
+--- a/bolt/include/bolt/Passes/Aligner.h
++++ b/bolt/include/bolt/Passes/Aligner.h
+@@ -30,3 +30,4 @@
+   /// Assign alignment to basic blocks based on profile.
+-  void alignBlocks(BinaryFunction &Function, const MCCodeEmitter *Emitter);
++  void alignBlocks(BinaryFunction &Function, const MCCodeEmitter *Emitter,
++                   uint64_t SelfLoopMinimum);
+ 
+diff --git a/bolt/lib/Passes/Aligner.cpp b/bolt/lib/Passes/Aligner.cpp
+--- a/bolt/lib/Passes/Aligner.cpp
++++ b/bolt/lib/Passes/Aligner.cpp
+@@ -13,12 +13,61 @@
+ #include "bolt/Passes/Aligner.h"
+ #include "bolt/Core/ParallelUtilities.h"
+ 
++#include "llvm/Support/CommandLine.h"
++#include <cinttypes>
++#include <cstdio>
++#include <limits>
++
+ #define DEBUG_TYPE "bolt-aligner"
+ 
+ using namespace llvm;
+ 
+ namespace llvm {
+ namespace bolt {
++
++namespace {
++enum class LoopPolicy { Off, Skip, Cap8 };
++
++static cl::opt<LoopPolicy> HotSelfLoop(
++    "p1-self-loop", cl::desc("Experiment with x86 hot self-loop alignment"),
++    cl::values(clEnumValN(LoopPolicy::Off, "off", "Keep normal alignment"),
++               clEnumValN(LoopPolicy::Skip, "skip", "Skip the alignment request"),
++               clEnumValN(LoopPolicy::Cap8, "cap8", "Limit padding to 8 bytes")),
++    cl::init(LoopPolicy::Off));
++
++static cl::opt<bool> ReportSelfLoop(
++    "p1-self-loop-report", cl::Hidden, cl::init(false),
++    cl::desc("Report the count threshold and selected self-loops"));
++
++// Compute ceil(sum / 100) once before workers start. Zero disables the policy.
++// Count exactly the blocks traversed by alignBlocks, before its local filters.
++static uint64_t getSelfLoopMinimum(BinaryContext &BC) {
++  if (HotSelfLoop == LoopPolicy::Off || !BC.isX86() || !BC.AlignBlocks ||
++      BC.PreserveBlocksAlignment || BC.BlockAlignment != 16)
++    return 0;
++
++  uint64_t Sum = 0;
++  for (auto &Entry : BC.getBinaryFunctions()) {
++    BinaryFunction &BF = Entry.second;
++    if (!BF.hasValidProfile() || !BF.isSimple())
++      continue;
++    for (BinaryBasicBlock *BB : BF.getLayout().blocks()) {
++      const uint64_t Count = BB->getKnownExecutionCount();
++      if (Count > std::numeric_limits<uint64_t>::max() - Sum)
++        return 0;
++      Sum += Count;
++    }
++  }
++  return Sum / 100 + (Sum % 100 != 0);
++}
++
++static bool hasDirectSelfEdge(BinaryBasicBlock &BB) {
++  for (const BinaryBasicBlock *Succ : BB.successors())
++    if (Succ == &BB)
++      return true;
++  return false;
++}
++} // namespace
+ 
+ // Align function to the specified byte-boundary (typically, 64) offsetting
+ // the function by not more than the corresponding value
+@@ -65,7 +114,8 @@
+ }
+ 
+ void AlignerPass::alignBlocks(BinaryFunction &Function,
+-                              const MCCodeEmitter *Emitter) {
++                              const MCCodeEmitter *Emitter,
++                              uint64_t SelfLoopMinimum) {
+   if (!Function.hasValidProfile() || !Function.isSimple())
+     return;
+ 
+@@ -93,11 +143,27 @@
+ 
+     const uint64_t BlockSize =
+         BC.computeCodeSize(BB->begin(), BB->end(), Emitter);
+-    const uint64_t BytesToUse =
++    uint64_t BytesToUse =
+         std::min<uint64_t>(BC.BlockAlignment - 1, BlockSize);
+ 
+     if (BC.AlignBlocksMinSize && BlockSize < BC.AlignBlocksMinSize)
+       continue;
++
++    if (SelfLoopMinimum && Count >= SelfLoopMinimum && hasDirectSelfEdge(*BB)) {
++      const bool Skip = HotSelfLoop == LoopPolicy::Skip;
++      const uint64_t Limit = Skip ? 0 : std::min<uint64_t>(8, BytesToUse);
++      if (ReportSelfLoop)
++        std::fprintf(stderr,
++                     "P1LOOP\t%s\t%" PRIu32 "\t%" PRIu64 "\t%" PRIu64
++                     "\t%" PRIu64 "\t%" PRIu64 "\t%s\n",
++                     Function.getPrintName().c_str(), BB->getOffset(), Count,
++                     BlockSize, BytesToUse, Limit, Skip ? "skip" : "cap8");
++      // Do not pass zero to the emitter: no request and unlimited padding
++      // have different semantics. Preserve any existing block attributes.
++      if (Skip)
++        continue;
++      BytesToUse = Limit;
++    }
+ 
+     BB->setAlignment(BC.BlockAlignment);
+     BB->setAlignmentMaxBytes(BytesToUse);
+@@ -114,6 +180,10 @@
+ Error AlignerPass::runOnFunctions(BinaryContext &BC) {
+   if (!BC.HasRelocations)
+     return Error::success();
++
++  const uint64_t SelfLoopMinimum = getSelfLoopMinimum(BC);
++  if (ReportSelfLoop)
++    std::fprintf(stderr, "P1MIN\t%" PRIu64 "\n", SelfLoopMinimum);
+ 
+   AlignHistogram.resize(BC.BlockAlignment);
+ 
+@@ -152,7 +222,7 @@
+     }
+ 
+     if (BC.AlignBlocks && !BC.PreserveBlocksAlignment)
+-      alignBlocks(BF, Emitter.MCE.get());
++      alignBlocks(BF, Emitter.MCE.get(), SelfLoopMinimum);
+   };
+ 
+   ParallelUtilities::runOnEachFunction(

@@ -1,0 +1,9 @@
+tight text OK
+tight tiny output OK
+lua text OK
+lua tiny output OK
+shifted-01 text OK
+shifted-01 tiny output OK
+shifted-02 text OK
+shifted-02 tiny output OK
+PASS smoke

@@ -1,0 +1,31 @@
+Tool SHA256 08b21f940954eca9aa1cdb928eba2957515ea33dc71e138fa095cc245020f853
+PASS trace and tiny tight hits 1
+PASS trace and tiny multi hits 0
+PASS trace and tiny short hits 0
+PASS trace and tiny lua hits 0
+PASS trace and tiny sql hits 0
+PASS trace and tiny sort hits 0
+PASS trace and tiny shifted-00 hits 1
+PASS trace and tiny shifted-01 hits 1
+PASS trace and tiny shifted-02 hits 1
+PASS trace and tiny mixmul-00 hits 1
+PASS trace and tiny mixmul-01 hits 1
+PASS trace and tiny mixmul-02 hits 1
+PASS trace and tiny shifted-03 hits 1
+PASS trace and tiny mixmul-03 hits 1
+PASS trace and tiny shifted-04 hits 1
+PASS trace and tiny mixmul-04 hits 1
+PASS trace and tiny shifted-05 hits 1
+PASS trace and tiny mixmul-05 hits 1
+PASS trace and tiny shifted-06 hits 1
+PASS trace and tiny mixmul-06 hits 1
+PASS default and explicit off, large and small padding controls
+PASS disabled threshold 0
+PASS alignment32 threshold 0
+PASS size39 threshold 26507813
+PASS heat256 threshold 26507813
+PASS no-profile threshold 0
+PASS invalid option rejected
+PASS _fini 257349218739 threshold 2600000000 selected True
+PASS _fini 257349218740 threshold 2600000001 selected False
+PASS regression

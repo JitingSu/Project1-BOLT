@@ -1,0 +1,64 @@
+tight text OK
+tight tiny output OK
+tight test output OK
+multi text OK
+multi tiny output OK
+multi test output OK
+multi shift output OK
+short text OK
+short tiny output OK
+short test output OK
+lua text OK
+lua tiny output OK
+lua test output OK
+lua shift output OK
+sql text OK
+sql tiny output OK
+sql test output OK
+sql shift output OK
+sort text OK
+sort tiny output OK
+sort test output OK
+shifted-00 text OK
+shifted-00 tiny output OK
+shifted-00 test output OK
+shifted-01 text OK
+shifted-01 tiny output OK
+shifted-01 test output OK
+shifted-02 text OK
+shifted-02 tiny output OK
+shifted-02 test output OK
+mixmul-00 text OK
+mixmul-00 tiny output OK
+mixmul-00 test output OK
+mixmul-01 text OK
+mixmul-01 tiny output OK
+mixmul-01 test output OK
+mixmul-02 text OK
+mixmul-02 tiny output OK
+mixmul-02 test output OK
+shifted-03 text OK
+shifted-03 tiny output OK
+shifted-03 test output OK
+mixmul-03 text OK
+mixmul-03 tiny output OK
+mixmul-03 test output OK
+shifted-04 text OK
+shifted-04 tiny output OK
+shifted-04 test output OK
+mixmul-04 text OK
+mixmul-04 tiny output OK
+mixmul-04 test output OK
+shifted-05 text OK
+shifted-05 tiny output OK
+shifted-05 test output OK
+mixmul-05 text OK
+mixmul-05 tiny output OK
+mixmul-05 test output OK
+shifted-06 text OK
+shifted-06 tiny output OK
+shifted-06 test output OK
+mixmul-06 text OK
+mixmul-06 tiny output OK
+mixmul-06 test output OK
+PASS verify

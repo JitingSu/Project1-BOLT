@@ -1,0 +1,5 @@
+# Keep the bytes used in SHA256SUMS, including CSV and patch line endings.
+* -text
+*.zip binary
+*.tar.gz binary
+*.pdf binary

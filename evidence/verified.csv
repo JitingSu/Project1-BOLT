@@ -1,0 +1,24 @@
+case,phase,variant,reference,rounds,median_ms,ref_ms,reduction_pct,lo95,hi95,wins,bootstrap_seed,group,delta,hits,result,aa,vs_off,vs_heat256,same_off,same_heat256,same_skip,same_b16,bytes_change
+tight,test,cap8,plain,25,755.18271,787.94613,4.1216,4.0625,4.3269,25,1392808,original,13,1,faster,0.0094,-0.0237,-0.0478,True,True,True,False,0
+multi,test,cap8,plain,25,849.68122,849.99954,0.0277,-0.0353,0.0663,15,3976239,original,,0,no hit,0.0382,-1.3769,-1.3655,False,False,True,True,0
+multi,shift,cap8,plain,25,932.12602,931.75325,-0.0446,-0.0942,0.0033,8,6512343,original,,0,no hit,-0.0396,-0.2996,-0.2888,False,False,True,True,0
+short,test,cap8,plain,25,1288.34752,1288.33021,-0.0063,-0.0117,0.0128,10,13968032,original,,0,no hit,-0.0039,0.0031,0.0014,True,True,True,True,0
+lua,test,cap8,plain,25,1050.68079,1050.60958,-0.0037,-0.0256,0.0113,11,15127097,original,,0,no hit,0.0012,0.2547,5.0405,False,False,True,True,0
+lua,shift,cap8,plain,25,1435.88075,1437.5862,0.2969,-0.0632,0.5881,17,12092974,original,,0,no hit,0.111,0.083,0.1521,False,False,True,True,0
+sql,test,cap8,plain,25,1276.43455,1275.54868,-0.1789,-0.6288,0.1462,11,16640758,original,,0,no hit,-0.1689,0.0869,-0.263,False,False,True,True,0
+sql,shift,cap8,plain,25,1540.28357,1561.66678,0.644,0.1839,1.8029,19,10219616,original,,0,no hit,0.4721,1.4143,1.2724,False,False,True,True,0
+sort,test,cap8,plain,25,1106.03525,1108.40911,0.1352,-1.6729,1.367,13,2697549,original,,0,no hit,0.0444,-0.3181,0.3614,True,True,True,True,0
+shifted-00,test,cap8,plain,25,248.22223,249.3781,-0.3418,-0.8156,1.5378,12,1439597,dev-layout,13,1,uncertain,-0.2134,-0.2839,0.5264,False,True,True,False,-64
+shifted-01,test,cap8,plain,25,253.02516,239.72062,-4.0015,-7.6644,-2.5767,3,16351799,dev-layout,10,1,slower,-0.2281,1.433,-0.6772,False,True,True,False,-64
+shifted-02,test,cap8,plain,25,253.33013,250.57161,-1.4363,-3.0616,0.3072,8,10849181,dev-layout,7,1,same code,0.2907,-1.912,-2.3811,False,False,False,True,0
+mixmul-00,test,cap8,plain,25,325.91768,338.70389,3.2764,0.9669,4.4148,22,4970264,dev-layout,13,1,faster,0.6447,0.8442,0.5921,False,True,True,False,0
+mixmul-01,test,cap8,plain,25,269.77748,266.60111,-1.158,-1.2101,-1.1082,1,14499633,dev-layout,10,1,slower,-0.029,2.3329,-0.0288,False,True,True,False,0
+mixmul-02,test,cap8,plain,25,264.78551,264.93425,0.0014,-0.083,0.1101,13,6754647,dev-layout,7,1,same code,0.0629,4.2999,0.3314,False,False,False,True,0
+shifted-03,test,cap8,plain,25,188.29076,188.29589,0.0028,-0.0327,0.0427,13,15849120,new-layout,4,1,same code,-0.0162,4.7436,2.5379,False,False,False,True,0
+mixmul-03,test,cap8,plain,25,265.36956,265.47183,0.0447,-0.0315,0.1159,16,5330503,new-layout,4,1,same code,0.0149,3.8349,-1.0839,False,False,False,True,0
+shifted-04,test,cap8,plain,25,188.2524,188.08068,-0.1064,-0.2879,-0.0263,7,16022023,new-layout,1,1,same code,-0.1172,5.5583,-0.0713,False,False,False,True,0
+mixmul-04,test,cap8,plain,25,265.91126,266.01963,0.053,0.023,0.1116,19,5969345,new-layout,1,1,same code,0.0656,4.1851,-0.208,False,False,False,True,0
+shifted-05,test,cap8,plain,25,187.91486,187.96713,-0.0119,-0.0832,0.0924,12,5741205,new-layout,14,1,uncertain,-0.0185,0.2894,0.053,False,True,True,False,0
+mixmul-05,test,cap8,plain,25,265.076,266.01581,0.3651,0.2904,0.3992,22,5657375,new-layout,14,1,faster,0.0076,0.157,0.0117,False,True,True,False,-64
+shifted-06,test,cap8,plain,25,188.00475,199.32882,5.7012,5.6123,5.7344,25,172328,new-layout,11,1,faster,0.0051,0.2199,-0.0471,False,True,True,False,0
+mixmul-06,test,cap8,plain,25,266.07516,268.15449,0.7731,0.6649,0.8172,25,2725440,new-layout,11,1,faster,0.0213,-0.2104,-0.004,False,True,True,False,-64

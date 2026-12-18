@@ -1,0 +1,5 @@
+PASS applied bolt/lib/Passes/Aligner.cpp da6bca4078b7ee5d422287b81c512bbde32787abd93fdffe5b2d91db8f793bc2
+PASS applied bolt/include/bolt/Passes/Aligner.h fd3cdb1858c2969362c9a3f4fd46e83e3e04a3f166d2dfdba813adf18215d881
+PASS isolated guards, rounding, zero, overflow and UINT64_MAX
+PASS isolated two-block cycle, direct edge, 6-byte cap, threshold, skip and off
+PASS patch round trip 2f605247107027c4c323b3cd5c5beaac1a37af9885147d216b8671b6ddf003ac
