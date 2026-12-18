@@ -1,65 +1,24 @@
 # 基于 LLVM BOLT 的热点单块循环对齐优化
 
-[设计文档](design.pdf) · [代码补丁](self-loop.patch) · [Docker 镜像](bolt-p1-image.tar.gz) · [实验结果](evidence/verified.csv)
-
 本项目在 LLVM BOLT 中增加了默认关闭的 `-p1-self-loop` 选项。当一个基本块直接跳回自身，且执行次数占统计范围内基本块总执行次数的比例不低于 1% 时，`cap8` 在主线筛选的基础上把填充量限制在 8 字节以内，对齐边界仍为 16 字节。
 
 在 20 个样例的 23 组输入中，9 组生成的代码发生变化。与关闭新选项的 `plain` 相比，5 组更快，2 组更慢，2 组结果不确定。耗时最多减少 5.70%（`shifted-06`），最多增加 4.00%（`shifted-01`）。Lua 和 SQLite 均未触发优化。
 
 ## 文件目录
 
-```text
-Project1-submission/
-├── README.md                     项目说明和复现步骤
-├── .gitignore                    排除本地可编辑稿和临时文件
-├── .gitattributes                保留文件原始字节，避免自动转换换行符
-├── design.pdf                    设计文档，含实验结果与局限性
-├── self-loop.patch               对 Aligner.h 和 Aligner.cpp 的修改
-├── bolt-p1-image.tar.gz          Linux x86-64 镜像，含两版 BOLT、负载和测试脚本
-├── SHA256SUMS                    提交文件的 SHA-256 校验清单
-├── evidence/                     实验数据与验证记录
-│   ├── revision.txt              LLVM 主线提交及日期
-│   ├── option-audit.txt          主线已有的对齐选项及对应源码位置
-│   ├── padding.csv               64 组填充预实验
-│   ├── dev.csv                   开发阶段的方案比较
-│   ├── loop-final-results.zip    正式实验原始计时、布局、反汇编和运行记录
-│   ├── audit.py                  读取原始归档并复算结果
-│   ├── verified.csv              23 组输入的 cap8 与 plain 对照
-│   ├── comparisons.csv           全部 266 项配对比较
-│   ├── rewrite.csv               20 个样例的 BOLT 重写开销
-│   ├── audit.log                 离线复算记录
-│   ├── patch.log                 补丁应用、还原及 C++ 测试记录
-│   ├── regression.log            真实 BOLT 的回归测试记录
-│   ├── docker-reload.log         镜像重新导入后的快速验证记录
-│   └── docker-verify.log         镜像内完整功能验证记录
-├── tests/                        补丁与功能测试
-│   ├── run.sh                    容器回归测试入口
-│   ├── regression.py             检查选项、计数门槛、边界条件和程序输出
-│   ├── check_patch.py            在临时目录应用并还原补丁
-│   ├── policy.cpp                独立的 C++ 边界测试
-│   └── upstream/bolt/            对应主线版本的两个原始文件
-│       ├── include/bolt/Passes/Aligner.h
-│       └── lib/Passes/Aligner.cpp
-├── workloads/                    测试负载和复现脚本
-│   ├── loops.c                   单块循环、分支循环和短循环
-│   ├── sort.c                    排序负载
-│   ├── task.lua                  Lua 负载
-│   ├── fixtures.py               生成 shifted 和 mixmul 的不同布局
-│   ├── build.sh                  实验时的构建脚本
-│   ├── run.py                    预实验和训练数据采集脚本
-│   ├── workloads.py              生成测试输入和运行参数
-│   ├── reproduce.py              镜像内验证与计时的入口脚本
-│   ├── stats.py                  配对统计与区间计算
-│   ├── manifest.json             工具、程序、代码段和输出的校验信息
-│   └── orders.json               各样例参与计时的配置列表
-└── notices/                      第三方许可
-    ├── llvm-LICENSE.txt          LLVM 与 BOLT 共用的许可全文
-    └── lua.txt                   Lua 许可
-```
+| 文件或目录 | 用途 |
+| --- | --- |
+| [`self-loop.patch`](self-loop.patch) | **代码补丁（patch）**，修改 BOLT 的基本块对齐逻辑 |
+| [`bolt-p1-image.tar.gz`](bolt-p1-image.tar.gz) | **Docker 镜像**，内含两版 `llvm-bolt`、测试负载和运行脚本 |
+| [`design.pdf`](design.pdf) | **设计文档**，介绍问题、优化设计、实现细节、实验验证和局限性 |
+| [`evidence/`](evidence/) | 原始实验数据、结果表和离线复算脚本 |
+| [`tests/`](tests/) | 补丁检查、边界测试和容器回归测试 |
+| [`workloads/`](workloads/) | 测试负载源码、运行脚本和复算所需的校验信息 |
+| [`notices/`](notices/) | LLVM、BOLT 和 Lua 的许可文本 |
 
 ## 1　导入镜像与验证
 
-在仓库根目录执行下列命令。建议使用 Linux x86-64、Docker 和 Bash。镜像已包含主线版和实验版 `llvm-bolt`、测试程序、训练 profile 与脚本。导入后可离线运行，无需重新编译 LLVM 或采集 profile。
+建议使用 Linux x86-64、Docker 和 Bash。只运行 `smoke`、`verify` 或 `bench` 时，导入镜像即可离线运行，无需挂载仓库目录。若要校验全部文件并执行回归测试，请在完整仓库的根目录执行以下命令。
 
 ```bash
 sha256sum -c SHA256SUMS
